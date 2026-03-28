@@ -10,7 +10,21 @@ TURBO_REPO="https://github.com/tobihagemann/turbo.git"
 TURBO_DIR="$HOME/.turbo/repo"
 SKILLS_DIR="$HOME/.claude/skills"
 TURBO_CONFIG="$HOME/.turbo/config.json"
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+SELF_IMPROVE_REPO="${SELF_IMPROVE_REPO:-https://github.com/YOUR_USERNAME/claude-self-improve.git}"
+SELF_IMPROVE_DIR="$HOME/.claude-self-improve"
+
+# If running via curl pipe or from outside the repo, clone ourselves first
+if [ ! -f "$(dirname "$0")/skills/nightly-optimize/SKILL.md" ] 2>/dev/null; then
+    info "Bootstrapping: cloning claude-self-improve repo..."
+    if [ -d "$SELF_IMPROVE_DIR" ]; then
+        git -C "$SELF_IMPROVE_DIR" pull --ff-only 2>/dev/null || true
+    else
+        git clone "$SELF_IMPROVE_REPO" "$SELF_IMPROVE_DIR"
+    fi
+    SCRIPT_DIR="$SELF_IMPROVE_DIR"
+else
+    SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+fi
 
 # Colors
 RED='\033[0;31m'
